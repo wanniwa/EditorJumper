@@ -1,27 +1,37 @@
 package com.github.wanniwa.editorjumper.actions
 
-import com.github.wanniwa.editorjumper.editors.EditorHandler
 import com.github.wanniwa.editorjumper.utils.EditorTargetUtils
 import com.github.wanniwa.editorjumper.utils.I18nUtils
-import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.project.Project
-import com.intellij.openapi.ui.Messages
-import com.intellij.openapi.util.SystemInfo
-import com.intellij.openapi.vfs.VirtualFile
-import java.io.IOException
 
-/**
- * 在外部编辑器中打开文件或文件夹的动作
- */
-class OpenInExternalEditorAction : BaseAction() {
+// Each action has its own stable Keymap entry. Only the original action follows the status bar.
+class OpenInExternalEditorAction : OpenEditorAction(null)
+class OpenInZhanluAction : OpenEditorAction("Zhanlu")
+class OpenInVSCodeAction : OpenEditorAction("Visual Studio Code")
+class OpenInCursorAction : OpenEditorAction("Cursor")
+class OpenInTraeAction : OpenEditorAction("Trae")
+class OpenInTraeCNAction : OpenEditorAction("Trae CN")
+class OpenInWindsurfAction : OpenEditorAction("Windsurf")
+class OpenInVoidAction : OpenEditorAction("Void")
+class OpenInKiroAction : OpenEditorAction("Kiro")
+class OpenInQoderAction : OpenEditorAction("Qoder")
+class OpenInCatPawAIAction : OpenEditorAction("CatPawAI")
+class OpenInAntigravityIDEAction : OpenEditorAction("Antigravity IDE")
+class OpenInAntigravityAction : OpenEditorAction("Antigravity")
+class OpenInWorkBuddyCNAction : OpenEditorAction("WorkBuddy")
+class OpenInWorkBuddyAIAction : OpenEditorAction("WorkBuddy AI")
+class OpenInCodeBuddyAction : OpenEditorAction("CodeBuddy")
+class OpenInCodeBuddyCNAction : OpenEditorAction("CodeBuddy CN")
+class OpenInJoyCodeAction : OpenEditorAction("JoyCode")
+
+abstract class OpenEditorAction(internal val target: String?) : BaseAction() {
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
 
         // 获取编辑器处理器
-        val handler = getEditorHandler(project)
+        val handler = getEditorHandler(project, target)
 
         // 检查编辑器路径是否存在
         if (!checkEditorPathExists(project, handler)) {
@@ -31,24 +41,22 @@ class OpenInExternalEditorAction : BaseAction() {
         val selectedFile = e.getData(CommonDataKeys.VIRTUAL_FILE)
         val editor = e.getData(CommonDataKeys.EDITOR)
 
-        // 获取光标位置
-        var lineNumber = editor?.caretModel?.currentCaret?.logicalPosition?.line?.plus(1)
-        var columnNumber = editor?.caretModel?.currentCaret?.logicalPosition?.column?.plus(1)
-
-        // 在外部编辑器中打开
-        openInExternalEditor(project, handler, selectedFile, lineNumber, columnNumber)
+        // --goto counts characters, not visual tab stops.
+        if (editor == null) {
+            openInExternalEditor(project, handler, selectedFile)
+        } else {
+            val offset = editor.caretModel.offset
+            val line = editor.document.getLineNumber(offset)
+            val column = offset - editor.document.getLineStartOffset(line)
+            openInExternalEditor(project, handler, selectedFile, line + 1, column + 1)
+        }
     }
 
-
-     /**
-     * 更新动作的可见性和文本
-     */
     override fun update(e: AnActionEvent) {
         super.update(e)
 
         // 更新菜单项文本
-        val project = e.project
-        val editorType = EditorTargetUtils.getTargetEditor(project)
+        val editorType = target ?: EditorTargetUtils.getTargetEditor(e.project)
         e.presentation.text = I18nUtils.message("action.openInExternalEditor.text", editorType)
     }
-} 
+}

@@ -12,7 +12,26 @@
 
 ## 🔍 简介
 
-EditorJumper 是一个 JetBrains IDE 插件，允许您在 JetBrains IDE 和其他流行的代码编辑器（如 VS Code、Cursor、Trae、Windsurf、Void、Kiro、Qoder 和 JoyCode）之间无缝跳转。它能够保持光标位置和编辑上下文，大大提高了多编辑器环境中的开发效率。
+在 IDEA 等 JetBrains IDE 中，用独立快捷键将项目和当前文件打开到 Zhanlu、VS Code、Antigravity IDE、Cursor、Trae 等编辑器，并保留光标位置。
+
+## 直接跳转
+
+| 快捷键 | 目标 |
+| --- | --- |
+| Alt+Shift+2 | Zhanlu 编辑器窗口 |
+| Alt+Shift+3 | VS Code |
+| Alt+Shift+4 | Cursor |
+| Alt+Shift+5 | Trae |
+| Ctrl+Alt+6 | Antigravity IDE |
+| Ctrl+Alt+7 | Antigravity 桌面应用 |
+| Ctrl+Alt+8 | WorkBuddy 国内版 |
+| Ctrl+Alt+9 | WorkBuddy AI 国际版 |
+
+Antigravity IDE 支持文件行列定位和反向跳转。独立的 Antigravity 桌面应用只启动或切到前台。两款 WorkBuddy 可直接打开 Markdown、TXT、PDF、Office 等文档，遇到源码时打开项目目录。这三个桌面应用只作为跳转目标，不安装 VSIX。
+
+直跳不会修改状态栏或项目中的默认目标。用 Alt+Shift+O/P 仍可跳到原来的默认目标。在“工具 → EditorJumper”中可直接选择其他编辑器，在“设置 → 键盘映射”搜索 EditorJumper 可给 Trae CN、Windsurf 等单独绑键。
+
+在其他编辑器安装配套的 EditorJumper-V 后，按 Alt+Shift+1 可返回 IDEA。同一个 VSIX 也支持各 VS Code 系编辑器之间直接互跳。macOS 用 Option 代替 Alt。
 
 <div align="center">
   <img src="image/JumpAndBack.gif" alt="Jump and Back Demo" width="800"/>
@@ -23,7 +42,7 @@ EditorJumper 是一个 JetBrains IDE 插件，允许您在 JetBrains IDE 和其�
 ## 🌟 功能特点
 
 - 🚀 **无缝编辑器切换**
-  - 快速在 JetBrains IDE 和 VS Code、Cursor、Trae、Windsurf、Void、Kiro、Qoder、JoyCode 之间跳转
+  - 快速在 JetBrains IDE 和 Zhanlu、VS Code、Cursor、Trae、Windsurf、Void、Kiro、Qoder、JoyCode 之间跳转
   - 自动定位到相同的光标位置（行和列）
   - 完美保持编辑上下文，不中断工作流
   - 工作空间文件支持 - 所有编辑器现在都支持多根项目的工作空间文件 (.code-workspace)
@@ -51,45 +70,16 @@ EditorJumper 是一个 JetBrains IDE 插件，允许您在 JetBrains IDE 和其�
 - 适用于任何 JetBrains IDE（IntelliJ IDEA、WebStorm、PyCharm 等）
 - 需要 IDE 版本 2023 或更新版本
 
-## 📥 安装
+## 📥 本地安装
 
-1. 在 JetBrains IDE 中打开设置/首选项
-2. 导航到插件 > 市场
-3. 搜索 "EditorJumper"
-4. 点击安装按钮
-5. 重启 IDE 以激活插件
+1. 在 IDEA 中选择“设置 → 插件 → 齿轮 → 从磁盘安装插件”，选择 EditorJumper-2.3.0.zip，重启 IDE。
+2. 在每个需要发起跳转的 Zhanlu、VS Code、Antigravity IDE、Cursor 或 Trae 中，用扩展面板的“从 VSIX 安装”选择同一份 editorjumper-1.4.0.vsix。
 
 ## ⚙️ 配置
 
-1. 在 IDE 中打开设置/首选项
-2. 导航到工具 > EditorJumper 设置
-3. 配置每个编辑器的可执行文件路径：
-   - VS Code 路径
-   - Cursor 路径
-   - Trae 路径（Mac 上有可选的 CN 版本勾选框）
-   - Windsurf 路径
-   - Void 路径
-   - Kiro 路径
-   - Qoder 路径
-   - JoyCode 路径
-4. 选择默认编辑器
-5. 点击应用保存设置
+Windows 会查找常用安装目录和 PATH。Zhanlu 默认支持 C:\Program Files\Zhanlu\Zhanlu.exe，VS Code 支持用户级和系统级安装。若自动检测不到，请在“设置 → 工具 → EditorJumper”填写对应的 .exe 路径。手动填写的路径优先。
 
-> **配置说明：**
-> - macOS：所有编辑器无需额外配置
->   - 特殊：为中国用户提供 Trae CN 勾选选项
-> - Windows：
->   - Cursor/Qoder：无需配置（使用系统 PATH）
->   - 其他编辑器：需在设置中配置 .exe 文件路径
->
-> **配置界面：**
-> - 默认编辑器：选择使用快捷键时要使用的编辑器
-> - 编辑器路径：
->   - macOS：所有路径都自动检测，无需手动配置
->   - Windows：
->     - Cursor/Qoder：通过系统 PATH 自动检测
->     - VS Code/Trae/Windsurf/Void/Kiro：浏览并选择 .exe 文件位置
->     - 示例：`C:\Users\username\AppData\Local\Programs\VSCode\Code.exe`
+打开文件后直接按快捷键即可跳到同一行列。未打开文件时会打开项目。项目级设置中的 .code-workspace 文件也适用于直接跳转。切换前请保存要在另一款编辑器中看到的改动。
 
 ## 🚀 使用方法
 
@@ -101,7 +91,6 @@ EditorJumper 是一个 JetBrains IDE 插件，允许您在 JetBrains IDE 和其�
 | **在具体文件上** |  自动打开项目+文件 | mac更快（但需要先打开项目，否则只会打开单个文件）,windows无差别 |
 
 **使用建议：**
-- **Windows 用户**：使用 Alt+Shift+O 即可（满足所有需求）
 - **Mac 用户**：使用 Option+Shift+O，熟悉之后想要更快速的体验用 Option+Shift+P
 
 ### 通过上下文菜单

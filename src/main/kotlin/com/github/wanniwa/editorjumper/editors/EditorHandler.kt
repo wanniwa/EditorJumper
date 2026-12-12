@@ -14,8 +14,12 @@ data class EditorConfig(
     val name: String,
     val macPath: String = "",
     val winPath: String = "",
+    /** Path relative to a Windows installation root, e.g. "Microsoft VS Code/Code.exe". */
+    val winExecutable: String? = null,
     val linuxPath: String = "",
     val macOpenName: String? = null,
+    val launchArgs: List<String>? = null,
+    val launchMode: LaunchMode? = null,
     /** If true, getOpenCommand respects the per-project VSCode workspace path setting. */
     val supportsWorkspace: Boolean = false,
     /** If true, project/file paths are quoted to avoid spaces being split (e.g. Cursor). */
@@ -98,9 +102,21 @@ interface EditorHandler {
     ): Pair<Array<String>, Array<String>?>? = null
 }
 
-abstract class BaseEditorHandler(private val customPath: String?) : EditorHandler {
+abstract class BaseEditorHandler(
+    private val customPath: String?,
+    private val launchArgs: List<String> = emptyList()
+) : EditorHandler {
     override fun getPath(): String {
-        return if (customPath.isNullOrEmpty()) getDefaultPath() else customPath
+        return if (customPath.isNullOrBlank()) getDefaultPath() else customPath.trim().removeSurrounding("\"")
+    }
+
+    protected fun launcher(): Array<String> {
+        val path = getPath()
+        // ProcessBuilder handles spaces for native executables. Only Windows scripts need cmd.
+        val command = if (SystemInfo.isWindows && !path.endsWith(".exe", ignoreCase = true)) {
+            arrayOf("cmd", "/d", "/c", path)
+        } else arrayOf(path)
+        return command + launchArgs
     }
 
     override fun getOpenCommand(
@@ -119,21 +135,15 @@ abstract class BaseEditorHandler(private val customPath: String?) : EditorHandle
                 val quotedProjectPath = if (quote) "\"$projectPath\"" else projectPath
                 val quotedFilePath = if (quote) "\"$filePath\"" else filePath
                 val fileWithPosition = "$quotedFilePath:$actualLineNumber:$actualColumnNumber"
-                if (SystemInfo.isWindows && getPath() == getDefaultPath()) {
-                    arrayOf("cmd", "/c", getPath(), quotedProjectPath, "--goto", fileWithPosition)
-                } else {
-                    arrayOf(getPath(), quotedProjectPath, "--goto", fileWithPosition)
-                }
+                launcher() + arrayOf(quotedProjectPath, "--goto", fileWithPosition)
             }
 
             else -> {
                 // 只打开项目
-                if (SystemInfo.isWindows && getPath() == getDefaultPath()) {
-                    arrayOf("cmd", "/c", getPath(), projectPath)
-                } else if (SystemInfo.isMac) {
+                if (SystemInfo.isMac && launchArgs.isEmpty()) {
                     arrayOf("open", "-a", macAppName, projectPath)
                 } else {
-                    arrayOf(getPath(), projectPath)
+                    launcher() + projectPath
                 }
             }
         }
@@ -150,10 +160,7 @@ abstract class BaseEditorHandler(private val customPath: String?) : EditorHandle
 
         val linuxProjectPath = WslUtils.toLinuxPath(projectPath)
         val folderUri = "vscode-remote://wsl+$distro$linuxProjectPath"
-        val editorPath = getPath()
-        val useCmd = editorPath == getDefaultPath()
-
-        val base = if (useCmd) arrayOf("cmd", "/c", editorPath) else arrayOf(editorPath)
+        val base = launcher()
 
         // 第一步：用 --folder-uri 打开 WSL 项目窗口
         val openCmd = base + arrayOf("--folder-uri", folderUri)
@@ -207,15 +214,19 @@ class ConfigBasedEditorHandler(
     private val cfg: EditorConfig,
     customPath: String?,
     private val project: Project?,
-) : BaseEditorHandler(customPath) {
+) : BaseEditorHandler(customPath, cfg.launchArgs.orEmpty()) {
 
     override fun getName(): String = cfg.name
 
-    override fun getDefaultPath(): String = when {
-        SystemInfo.isMac -> cfg.macPath
-        SystemInfo.isWindows -> cfg.winPath
-        else -> cfg.linuxPath
+    private val detectedPath: String by lazy {
+        when {
+            SystemInfo.isMac -> cfg.macPath
+            SystemInfo.isWindows -> findWindowsEditor(cfg)
+            else -> cfg.linuxPath
+        }
     }
+
+    override fun getDefaultPath(): String = detectedPath
 
     override fun getMacOpenName(): String? = cfg.macOpenName
 
@@ -224,14 +235,29 @@ class ConfigBasedEditorHandler(
         filePath: String?,
         lineNumber: Int?,
         columnNumber: Int?,
-    ): Array<String> = super.getOpenCommand(resolveProjectPath(projectPath), filePath, lineNumber, columnNumber)
+    ): Array<String> {
+        when (cfg.launchMode) {
+            LaunchMode.WORKBUDDY -> return launcher() + workBuddyTarget(projectPath, filePath)
+            LaunchMode.ANTIGRAVITY -> {
+                // Legacy Antigravity installations still have a VS Code extension host and --goto.
+                if (!isLegacyAntigravity(getPath())) return launcher()
+            }
+            null -> Unit
+        }
+        return super.getOpenCommand(resolveProjectPath(projectPath), filePath, lineNumber, columnNumber)
+    }
 
     override fun getFastOpenCommand(
         projectPath: String,
         filePath: String?,
         lineNumber: Int?,
         columnNumber: Int?,
-    ): Array<String> = super.getFastOpenCommand(resolveProjectPath(projectPath), filePath, lineNumber, columnNumber)
+    ): Array<String> {
+        if (cfg.launchMode != null || !cfg.launchArgs.isNullOrEmpty()) {
+            return getOpenCommand(projectPath, filePath, lineNumber, columnNumber)
+        }
+        return super.getFastOpenCommand(resolveProjectPath(projectPath), filePath, lineNumber, columnNumber)
+    }
 
     private fun resolveProjectPath(projectPath: String): String {
         if (!cfg.supportsWorkspace) return projectPath

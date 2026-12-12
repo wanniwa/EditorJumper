@@ -3,16 +3,27 @@
     "name": "Visual Studio Code",
     "macPath": "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
     "winPath": "Code",
-    "linuxPath": "Code",
+    "winExecutable": "Microsoft VS Code/Code.exe",
+    "linuxPath": "code",
     "macOpenName": "vscode",
     "supportsWorkspace": true,
     "supportsWsl": true
   },
   {
+    "name": "Zhanlu",
+    "macPath": "/Applications/Zhanlu.app/Contents/Resources/app/bin/zhanlu",
+    "winPath": "zhanlu",
+    "winExecutable": "Zhanlu/Zhanlu.exe",
+    "linuxPath": "zhanlu",
+    "macOpenName": "zhanlu",
+    "launchArgs": ["--zhanlu-window=editor"],
+    "supportsWorkspace": true
+  },
+  {
     "name": "Cursor",
     "macPath": "/Applications/Cursor.app/Contents/Resources/app/bin/code",
     "winPath": "Cursor",
-    "linuxPath": "Cursor",
+    "linuxPath": "cursor",
     "macOpenName": "cursor",
     "supportsWorkspace": true,
     "supportsWsl": true
@@ -21,7 +32,7 @@
     "name": "Trae",
     "macPath": "/Applications/Trae.app/Contents/Resources/app/bin/trae",
     "winPath": "Trae",
-    "linuxPath": "Trae",
+    "linuxPath": "trae",
     "macOpenName": "trae",
     "supportsWorkspace": true,
     "supportsWsl": true
@@ -29,8 +40,8 @@
   {
     "name": "Trae CN",
     "macPath": "/Applications/Trae CN.app/Contents/Resources/app/bin/trae",
-    "winPath": "Trae",
-    "linuxPath": "Trae",
+    "winPath": "trae-cn",
+    "linuxPath": "trae-cn",
     "macOpenName": "trae-cn",
     "supportsWorkspace": true,
     "supportsWsl": true
@@ -39,7 +50,7 @@
     "name": "Windsurf",
     "macPath": "/Applications/Windsurf.app/Contents/Resources/app/bin/windsurf",
     "winPath": "Windsurf",
-    "linuxPath": "Windsurf",
+    "linuxPath": "windsurf",
     "macOpenName": "windsurf",
     "supportsWorkspace": true
   },
@@ -76,12 +87,39 @@
     "supportsWorkspace": true
   },
   {
+    "name": "Antigravity IDE",
+    "macPath": "/Applications/Antigravity IDE.app/Contents/Resources/app/bin/antigravity-ide",
+    "winPath": "antigravity-ide",
+    "winExecutable": "Antigravity IDE/Antigravity IDE.exe",
+    "linuxPath": "antigravity-ide",
+    "macOpenName": "antigravity-ide",
+    "supportsWorkspace": true
+  },
+  {
     "name": "Antigravity",
-    "macPath": "/Applications/Antigravity.app/Contents/Resources/app/bin/antigravity",
+    "macPath": "/Applications/Antigravity.app/Contents/MacOS/Antigravity",
     "winPath": "antigravity",
+    "winExecutable": "antigravity/Antigravity.exe",
     "linuxPath": "antigravity",
     "macOpenName": "antigravity",
+    "launchMode": "ANTIGRAVITY",
     "supportsWorkspace": true
+  },
+  {
+    "name": "WorkBuddy",
+    "macPath": "/Applications/WorkBuddy.app/Contents/MacOS/WorkBuddy",
+    "winPath": "WorkBuddy",
+    "winExecutable": "WorkBuddy/WorkBuddy.exe",
+    "linuxPath": "workbuddy",
+    "launchMode": "WORKBUDDY"
+  },
+  {
+    "name": "WorkBuddy AI",
+    "macPath": "/Applications/WorkBuddy AI.app/Contents/MacOS/WorkBuddy AI",
+    "winPath": "WorkBuddyAI",
+    "winExecutable": "WorkBuddyAI/WorkBuddyAI.exe",
+    "linuxPath": "workbuddy-ai",
+    "launchMode": "WORKBUDDY"
   },
   {
     "name": "CodeBuddy",

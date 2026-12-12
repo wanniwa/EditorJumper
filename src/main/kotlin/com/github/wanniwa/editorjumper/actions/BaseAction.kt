@@ -2,7 +2,6 @@ package com.github.wanniwa.editorjumper.actions
 
 import com.github.wanniwa.editorjumper.editors.EditorHandler
 import com.github.wanniwa.editorjumper.editors.EditorHandlerFactory
-import com.github.wanniwa.editorjumper.settings.EditorJumperSettings
 import com.github.wanniwa.editorjumper.settings.EditorJumperSettingsConfigurable
 import com.github.wanniwa.editorjumper.utils.EditorTargetUtils
 import com.github.wanniwa.editorjumper.utils.I18nUtils
@@ -14,7 +13,6 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
-import com.intellij.openapi.util.SystemInfo
 import com.intellij.openapi.vfs.VirtualFile
 
 /**
@@ -46,9 +44,8 @@ abstract class BaseAction : AnAction() {
     /**
      * 获取编辑器处理器
      */
-    protected open fun getEditorHandler(project: Project): EditorHandler {
-        val editorType = EditorTargetUtils.getTargetEditor(project)
-        return EditorHandlerFactory.getHandler(editorType, project)
+    protected fun getEditorHandler(project: Project, target: String? = null): EditorHandler {
+        return EditorHandlerFactory.getHandler(target ?: EditorTargetUtils.getTargetEditor(project), project)
     }
 
     /**
@@ -56,29 +53,12 @@ abstract class BaseAction : AnAction() {
      * @return 如果路径有效，则返回true；否则返回false
      */
     protected fun checkEditorPathExists(project: Project, handler: EditorHandler): Boolean {
-        val settings = EditorJumperSettings.getInstance()
-        // 获取目标编辑器类型，如果为空则使用默认设置
-        val targetEditor = EditorTargetUtils.getTargetEditor(project)
-        val editorType = targetEditor.ifBlank { settings.selectedEditorType }
-        val customPath = settings.getPath(editorType)
-
-        // macOS: 不需要检查路径，所有编辑器都自动检测
-        if (SystemInfo.isMac) {
-            return true
-        }
-
-        // Windows: 只检查非 Cursor 编辑器的路径
-        // Antigravity支持这种方式
-        if (SystemInfo.isWindows && listOf("Cursor", "Qoder", "Antigravity").contains(editorType)) {
-            return true
-        }
-
-        // 其他情况: 只检查用户自定义的路径是否为空
-        if (customPath.isBlank()) {
+        // A direct shortcut may target a different editor from the status bar.
+        if (handler.getPath().isBlank()) {
             // 路径为空，提示用户配置
             val result = Messages.showYesNoDialog(
                 project,
-                I18nUtils.message("dialog.editorPathNotConfigured.message", editorType),
+                I18nUtils.message("dialog.editorPathNotConfigured.message", handler.getName()),
                 I18nUtils.message("dialog.editorPathNotConfigured.title"),
                 I18nUtils.message("dialog.editorPathNotConfigured.openSettings"),
                 I18nUtils.message("dialog.editorPathNotConfigured.cancel"),
