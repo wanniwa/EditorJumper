@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "github.wanniwa"
-version = "2.1.0"
+version = "2.3.0"
 
 repositories {
     mavenCentral()
@@ -14,6 +14,7 @@ repositories {
 dependencies {
     // Gson is bundled inside IntelliJ Platform; compileOnly avoids packaging a duplicate jar.
     compileOnly("com.google.code.gson:gson:2.10.1")
+    testImplementation("junit:junit:4.13.2")
 }
 
 // Configure Gradle IntelliJ Plugin
